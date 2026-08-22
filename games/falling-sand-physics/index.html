@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Falling Sand Physics Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101116;
+      --panel: #181a22;
+      --panel-2: #20232d;
+      --line: #303542;
+      --text: #f4f5f7;
+      --muted: #969cac;
+      --accent: #e9c46a;
+      --empty: #1e1e24;
+      --sand: #e9c46a;
+      --water: #457b9d;
+      --wall: #6c757d;
+      --acid: #55ff33;
+      --oil: #c89b3c;
+      --fire: #ff6b35;
+      --steam: #bde0fe;
+      --stone: #8b95a5;
+      --wood: #9b6b43;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(69, 123, 157, 0.14), transparent 32rem),
+        radial-gradient(circle at 85% 80%, rgba(85, 255, 51, 0.06), transparent 28rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .app-shell {
+      width: min(100% - 32px, 980px);
+      padding: 28px 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.65rem, 4vw, 2.45rem);
+      letter-spacing: -0.045em;
+      line-height: 1;
+    }
+
+    .subtitle {
+      max-width: 420px;
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(24, 26, 34, 0.78);
+      color: var(--muted);
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--acid);
+      box-shadow: 0 0 12px rgba(85, 255, 51, 0.9);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 250px;
+      align-items: start;
+      gap: 18px;
+    }
+
+    .simulation-card,
+    .controls {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(32, 35, 45, 0.96), rgba(20, 22, 29, 0.96));
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25), inset 0 1px rgba(255, 255, 255, 0.035);
+    }
+
+    .simulation-card { padding: 18px; }
+
+    .canvas-wrap {
+      position: relative;
+      display: grid;
+      justify-items: start;
+      padding: 14px;
+      overflow: auto;
+      max-height: min(72vh, 760px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 13px;
+      background: #0c0d11;
+    }
+
+    canvas {
+      display: block;
+      width: 400px;
+      height: 400px;
+      aspect-ratio: 1;
+      border: 1px solid #3b3e49;
+      border-radius: 4px;
+      background: var(--empty);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 34px rgba(0, 0, 0, 0.5);
+      cursor: crosshair;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      touch-action: none;
+    }
+
+    .brush-cursor {
+      position: absolute;
+      z-index: 2;
+      display: none;
+      width: 16px;
+      height: 16px;
+      border: 1px solid var(--brush-color, #ffffff);
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--brush-color, #ffffff) 12%, transparent);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 14px color-mix(in srgb, var(--brush-color, #ffffff) 50%, transparent);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+    }
+
+    .canvas-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+
+    .controls { padding: 18px; }
+
+    .control-section + .control-section {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .material-list { display: grid; gap: 8px; }
+
+    .material-group + .material-group {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .group-label {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .material-button,
+    .clear-button,
+    .pause-button {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+    }
+
+    .material-button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 11px;
+      background: rgba(255, 255, 255, 0.025);
+      text-align: left;
+    }
+
+    .material-button:hover,
+    .clear-button:hover,
+    .pause-button:hover { border-color: #596071; background: rgba(255, 255, 255, 0.07); }
+
+    .material-button:active,
+    .clear-button:active,
+    .pause-button:active { transform: translateY(1px); }
+
+    .material-button.active {
+      border-color: var(--material-color);
+      background: color-mix(in srgb, var(--material-color) 13%, transparent);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--material-color) 12%, transparent);
+    }
+
+    .swatch {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 5px;
+      background: var(--material-color);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--material-color) 38%, transparent);
+    }
+
+    .material-meta { display: grid; gap: 2px; }
+    .material-name { font-size: 0.82rem; font-weight: 700; }
+    .material-hint { color: var(--muted); font-size: 0.69rem; }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .range-label { color: var(--text); font-size: 0.82rem; }
+    output { color: var(--accent); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .clear-button,
+    .pause-button {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .pause-button { margin-top: 8px; color: var(--muted); }
+
+    .size-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .size-button {
+      padding: 8px 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+
+    .size-button:hover { border-color: #596071; color: var(--text); }
+    .size-button.active { border-color: var(--accent); background: rgba(233, 196, 106, 0.1); color: var(--accent); }
+
+    .control-note {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 0.66rem;
+      line-height: 1.45;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 0.68rem;
+    }
+
+    .legend-dot { width: 8px; height: 8px; border-radius: 2px; background: var(--legend-color); }
+
+    @media (max-width: 760px) {
+      .topbar { align-items: start; flex-direction: column; }
+      .workspace { grid-template-columns: 1fr; }
+      .controls { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 18px; }
+      .control-section + .control-section { margin-top: 0; padding-top: 0; border-top: 0; }
+      .legend { grid-column: 1 / -1; margin-top: 0; }
+    }
+
+    @media (max-width: 480px) {
+      .app-shell { width: min(100% - 20px, 980px); padding: 18px 0; }
+      .simulation-card, .controls { border-radius: 14px; }
+      .simulation-card { padding: 10px; }
+      .canvas-wrap { padding: 8px; }
+      canvas { max-width: 100%; height: auto; }
+      .controls { display: block; padding: 14px; }
+      .control-section + .control-section { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Cellular Automata · 100 × 100</p>
+        <h1>Falling Sand Physics Lab</h1>
+        <p class="subtitle">Paint matter into a tiny world and watch gravity, flow, and chemical reactions emerge one cell at a time.</p>
+      </div>
+      <div class="status" aria-live="polite"><span class="status-dot"></span><span id="statusText">Simulation running</span></div>
+    </header>
+
+    <section class="workspace" aria-label="Falling sand simulation">
+      <div class="simulation-card">
+        <div class="canvas-wrap">
+          <canvas id="simulationCanvas" width="100" height="100" aria-label="Interactive falling sand simulation"></canvas>
+          <div id="brushCursor" class="brush-cursor" aria-hidden="true"></div>
+        </div>
+        <div class="canvas-caption">
+          <span id="particleCount">0 active cells</span>
+          <span>Drag to paint · Space to pause</span>
+        </div>
+      </div>
+
+      <aside class="controls" aria-label="Simulation controls">
+        <section class="control-section">
+          <h2 class="section-title"><span>Material</span><span id="selectedMaterial">Sand</span></h2>
+          <div class="material-list">
+            <div class="material-group">
+              <p class="group-label">Physics</p>
+              <button class="material-button active" type="button" data-material="sand" style="--material-color: var(--sand)">
+                <span class="swatch" aria-hidden="true"></span><span class="material-meta"><span class="material-name">Sand</span><span class="material-hint">Gravity + diagonal slide</span></span>
+              </button>
+              <button class="material-button" type="button" data-material="water" style="--material-color: var(--water)">
+                <span class="swatch" aria-hidden="true"></span><span class="material-meta"><span class="material-name">Water</span><span class="material-hint">Falls, flows, spreads</span></span>
+              </button>
+              <button class="material-button" type="button" data-material="oil" style="--material-color: var(--oil)">
+                <span class="swatch" aria-hidden="true"></span><span class="material-meta"><span class="material-name">Oil</span><span class="material-hint">Fluid that floats on water</span></span>
+              </button>
+              <button class="material-button" type="button" data-material="acid" style="--material-color: var(--acid)">
+                <span class="swatch" aria-hidden="true"></span><span class="material-meta"><span class="material-name">Acid</span><span class="material-hint">Dissolves sand + walls</span></span>
+              </button>
+              <button class="material-button" type="button" data-material="fire" style="--material-color: var(--fire)">
+                <span class="swatch" aria-hidden="true"></span><span class="material-meta"><span class="material-name">Fire</span><span class="material-hint">Rises and ignites oil</span></span>
+              </button>
+              <button class="material-button" type="button" data-material="steam" style="--material-color: var(--steam)">
+                <span class="swatch" aria-hidden="true"></span><span class="material-meta"><span class="material-name">Steam</span><span class="material-hint">Buoyant vapor</span></span>
+              </button>
+            </div>
+            <div class="material-group">
+              <p class="group-label">Static</p>
+              <button class="material-button" type="button" data-material="wall" style="--material-color: var(--wall)">
+                <span class="swatch" aria-hidden="true"></span><span class="material-meta"><span class="material-name">Wall</span><span class="material-hint">Impassable and acid-vulnerable</span></span>
+              </button>
+              <button class="material-button" type="button" data-material="stone" style="--material-color: var(--stone)">
+                <span class="swatch" aria-hidden="true"></span><span class="material-meta"><span class="material-name">Stone</span><span class="material-hint">Static and acid-proof</span></span>
+              </button>
+              <button class="material-button" type="button" data-material="wood" style="--material-color: var(--wood)">
+                <span class="swatch" aria-hidden="true"></span><span class="material-meta"><span class="material-name">Wood</span><span class="material-hint">Burns with fire · acid dissolves</span></span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="control-section">
+          <h2 class="section-title"><span>Brush</span><output id="brushValue" for="brushSize">4 cells</output></h2>
+          <div class="range-row"><span class="range-label">Drop size</span></div>
+          <input id="brushSize" type="range" min="1" max="14" value="4" />
+          <button class="clear-button" id="clearButton" type="button">Clear canvas</button>
+          <button class="pause-button" id="pauseButton" type="button">Pause simulation</button>
+        </section>
+
+        <section class="control-section">
+          <h2 class="section-title"><span>Window size</span><output id="canvasSizeValue">400×400</output></h2>
+          <div class="size-grid" aria-label="Canvas display size">
+            <button class="size-button active" type="button" data-size="400">400×400</button>
+            <button class="size-button" type="button" data-size="600">600×600</button>
+            <button class="size-button" type="button" data-size="800">800×800</button>
+            <button class="size-button" type="button" data-size="1000">1000×1000</button>
+            <button class="size-button" type="button" data-size="1200">1200×1200</button>
+            <button class="size-button" type="button" data-size="1600">1600×1600</button>
+          </div>
+          <p class="control-note" id="resolutionNote">100×100 simulation cells · 4px pixels</p>
+        </section>
+
+        <div class="legend" aria-label="Material color legend">
+          <span class="legend-item"><span class="legend-dot" style="--legend-color: var(--empty)"></span>Empty</span>
+          <span class="legend-item"><span class="legend-dot" style="--legend-color: var(--sand)"></span>Sand</span>
+          <span class="legend-item"><span class="legend-dot" style="--legend-color: var(--water)"></span>Water</span>
+          <span class="legend-item"><span class="legend-dot" style="--legend-color: var(--oil)"></span>Oil</span>
+          <span class="legend-item"><span class="legend-dot" style="--legend-color: var(--acid)"></span>Acid</span>
+          <span class="legend-item"><span class="legend-dot" style="--legend-color: var(--fire)"></span>Fire</span>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const DEFAULT_GRID_SIZE = 100;
+      const WINDOW_PRESETS = Object.freeze({
+        400: 100,
+        600: 180,
+        800: 240,
+        1000: 300,
+        1200: 360,
+        1600: 480
+      });
+
+      const EMPTY = 0;
+      const SAND = 1;
+      const WATER = 2;
+      const WALL = 3;
+      const ACID = 4;
+      const STONE = 5;
+      const WOOD = 6;
+      const OIL = 7;
+      const FIRE = 8;
+      const STEAM = 9;
+
+      const MATERIALS = Object.freeze({ sand: SAND, water: WATER, wall: WALL, acid: ACID, stone: STONE, wood: WOOD, oil: OIL, fire: FIRE, steam: STEAM });
+      const MATERIAL_NAMES = Object.freeze({
+        [SAND]: "Sand", [WATER]: "Water", [WALL]: "Wall", [ACID]: "Acid", [STONE]: "Stone",
+        [WOOD]: "Wood", [OIL]: "Oil", [FIRE]: "Fire", [STEAM]: "Steam"
+      });
+      const COLORS = Object.freeze({
+        [EMPTY]: [30, 30, 36],
+        [SAND]: [233, 196, 106],
+        [WATER]: [69, 123, 157],
+        [WALL]: [108, 117, 125],
+        [ACID]: [85, 255, 51],
+        [STONE]: [139, 149, 165],
+        [WOOD]: [155, 107, 67],
+        [OIL]: [200, 155, 60],
+        [FIRE]: [255, 107, 53],
+        [STEAM]: [189, 224, 254]
+      });
+      const COLOR_HEX = Object.freeze({
+        [SAND]: "#e9c46a", [WATER]: "#457b9d", [WALL]: "#6c757d", [ACID]: "#55ff33",
+        [STONE]: "#8b95a5", [WOOD]: "#9b6b43", [OIL]: "#c89b3c", [FIRE]: "#ff6b35", [STEAM]: "#bde0fe"
+      });
+
+      const canvas = document.getElementById("simulationCanvas");
+      const context = canvas.getContext("2d", { alpha: false });
+      let gridWidth = DEFAULT_GRID_SIZE;
+      let gridHeight = DEFAULT_GRID_SIZE;
+      let cellCount = gridWidth * gridHeight;
+      let image = context.createImageData(gridWidth, gridHeight);
+      let grid = new Uint8Array(cellCount);
+      let movedAt = new Uint32Array(cellCount);
+
+      const statusText = document.getElementById("statusText");
+      const particleCount = document.getElementById("particleCount");
+      const selectedMaterialLabel = document.getElementById("selectedMaterial");
+      const brushSize = document.getElementById("brushSize");
+      const brushValue = document.getElementById("brushValue");
+      const brushCursor = document.getElementById("brushCursor");
+      const clearButton = document.getElementById("clearButton");
+      const pauseButton = document.getElementById("pauseButton");
+      const canvasSizeValue = document.getElementById("canvasSizeValue");
+      const resolutionNote = document.getElementById("resolutionNote");
+      const materialButtons = [...document.querySelectorAll(".material-button")];
+      const sizeButtons = [...document.querySelectorAll(".size-button")];
+
+      let selectedMaterial = SAND;
+      let brushRadius = Number(brushSize.value);
+      let frameNumber = 0;
+      let animationFrameId = 0;
+      let lastTimestamp = 0;
+      let isPaused = false;
+      let isPointerDown = false;
+      let isPointerInside = false;
+      let lastPaintCell = null;
+      let activePaintCell = null;
+      let canvasSize = 400;
+
+      const indexOf = (x, y) => y * gridWidth + x;
+      const inBounds = (x, y) => x >= 0 && x < gridWidth && y >= 0 && y < gridHeight;
+      const cellAt = (x, y) => grid[indexOf(x, y)];
+      const isStatic = (material) => material === WALL || material === STONE || material === WOOD;
+
+      function randomHorizontalOrder() {
+        return Math.random() < 0.5 ? [-1, 1] : [1, -1];
+      }
+
+      function moveCell(fromX, fromY, toX, toY) {
+        const sourceIndex = indexOf(fromX, fromY);
+        const destinationIndex = indexOf(toX, toY);
+        grid[destinationIndex] = grid[sourceIndex];
+        grid[sourceIndex] = EMPTY;
+        movedAt[destinationIndex] = frameNumber;
+      }
+
+      function swapCells(firstX, firstY, secondX, secondY) {
+        const firstIndex = indexOf(firstX, firstY);
+        const secondIndex = indexOf(secondX, secondY);
+        const firstMaterial = grid[firstIndex];
+        grid[firstIndex] = grid[secondIndex];
+        grid[secondIndex] = firstMaterial;
+        movedAt[firstIndex] = frameNumber;
+        movedAt[secondIndex] = frameNumber;
+      }
+
+      function tryMoveDown(material, x, y) {
+        if (y >= gridHeight - 1) return false;
+
+        const belowY = y + 1;
+        const below = cellAt(x, belowY);
+
+        if (below === EMPTY) {
+          moveCell(x, y, x, belowY);
+          return true;
+        }
+
+        // Sand sinks through liquids by swapping places, leaving the liquid above it.
+        if (material === SAND && (below === WATER || below === ACID)) {
+          swapCells(x, y, x, belowY);
+          return true;
+        }
+
+        return false;
+      }
+
+      function tryMoveDiagonally(x, y, verticalDirection = 1) {
+        const directions = randomHorizontalOrder();
+        for (const direction of directions) {
+          const targetX = x + direction;
+          const targetY = y + verticalDirection;
+          if (inBounds(targetX, targetY) && cellAt(targetX, targetY) === EMPTY) {
+            moveCell(x, y, targetX, targetY);
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function tryMoveUp(x, y) {
+        if (y <= 0) return false;
+        if (cellAt(x, y - 1) === EMPTY) {
+          moveCell(x, y, x, y - 1);
+          return true;
+        }
+        return tryMoveDiagonally(x, y, -1);
+      }
+
+      function tryFlowHorizontally(x, y) {
+        const directions = randomHorizontalOrder();
+        for (const direction of directions) {
+          const targetX = x + direction;
+          if (inBounds(targetX, y) && cellAt(targetX, y) === EMPTY) {
+            moveCell(x, y, targetX, y);
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function dissolveAcidContact(x, y) {
+        const contactOffsets = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+        const contacts = [];
+
+        for (const [offsetX, offsetY] of contactOffsets) {
+          const targetX = x + offsetX;
+          const targetY = y + offsetY;
+          if (!inBounds(targetX, targetY)) continue;
+          const target = cellAt(targetX, targetY);
+          if (target === SAND || target === WALL || target === WOOD) contacts.push([targetX, targetY]);
+        }
+
+        if (contacts.length === 0) return false;
+
+        // One acid pixel and one directly touching sand/wall pixel are consumed per frame.
+        const [targetX, targetY] = contacts[Math.floor(Math.random() * contacts.length)];
+        grid[indexOf(x, y)] = EMPTY;
+        grid[indexOf(targetX, targetY)] = EMPTY;
+        movedAt[indexOf(x, y)] = frameNumber;
+        movedAt[indexOf(targetX, targetY)] = frameNumber;
+        return true;
+      }
+
+      function igniteFlammableContact(x, y) {
+        const contactOffsets = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+        const flammableContacts = [];
+
+        for (const [offsetX, offsetY] of contactOffsets) {
+          const targetX = x + offsetX;
+          const targetY = y + offsetY;
+          if (inBounds(targetX, targetY) && (cellAt(targetX, targetY) === OIL || cellAt(targetX, targetY) === WOOD)) {
+            flammableContacts.push([targetX, targetY]);
+          }
+        }
+
+        if (flammableContacts.length === 0) return false;
+        const [targetX, targetY] = flammableContacts[Math.floor(Math.random() * flammableContacts.length)];
+        grid[indexOf(targetX, targetY)] = FIRE;
+        movedAt[indexOf(targetX, targetY)] = frameNumber;
+        return true;
+      }
+
+      function updateSand(x, y) {
+        if (tryMoveDown(SAND, x, y)) return;
+        // Both diagonal directions are randomized per particle to avoid directional bias.
+        tryMoveDiagonally(x, y);
+      }
+
+      function updateLiquid(material, x, y) {
+        if (material === ACID && dissolveAcidContact(x, y)) return;
+        if (tryMoveDown(material, x, y)) return;
+        // Liquids first seek lower diagonal cells, then spread one cell horizontally.
+        if (tryMoveDiagonally(x, y)) return;
+        tryFlowHorizontally(x, y);
+      }
+
+      function updateFire(x, y) {
+        if (igniteFlammableContact(x, y)) return;
+        // Fire flickers out occasionally, keeping large fire fields from becoming permanent.
+        if (Math.random() < 0.025) {
+          grid[indexOf(x, y)] = EMPTY;
+          movedAt[indexOf(x, y)] = frameNumber;
+          return;
+        }
+        if (tryMoveUp(x, y)) return;
+        tryFlowHorizontally(x, y);
+      }
+
+      function updateSteam(x, y) {
+        if (Math.random() < 0.012) {
+          grid[indexOf(x, y)] = WATER;
+          movedAt[indexOf(x, y)] = frameNumber;
+          return;
+        }
+        if (tryMoveUp(x, y)) return;
+        tryFlowHorizontally(x, y);
+      }
+
+      function updateSimulation() {
+        frameNumber = (frameNumber + 1) >>> 0;
+        if (frameNumber === 0) {
+          movedAt.fill(0);
+          frameNumber = 1;
+        }
+
+        // Strict bottom-to-top processing prevents a particle from moving more than one row per frame.
+        for (let y = gridHeight - 1; y >= 0; y -= 1) {
+          for (let x = 0; x < gridWidth; x += 1) {
+            const currentIndex = indexOf(x, y);
+            const material = grid[currentIndex];
+            if (material === EMPTY || isStatic(material) || movedAt[currentIndex] === frameNumber) continue;
+
+            if (material === SAND) updateSand(x, y);
+            else if (material === WATER || material === ACID || material === OIL) updateLiquid(material, x, y);
+            else if (material === FIRE) updateFire(x, y);
+            else if (material === STEAM) updateSteam(x, y);
+          }
+        }
+      }
+
+      function render() {
+        let activeCells = 0;
+        for (let cell = 0; cell < cellCount; cell += 1) {
+          const color = COLORS[grid[cell]];
+          const pixel = cell * 4;
+          image.data[pixel] = color[0];
+          image.data[pixel + 1] = color[1];
+          image.data[pixel + 2] = color[2];
+          image.data[pixel + 3] = 255;
+          if (grid[cell] !== EMPTY) activeCells += 1;
+        }
+
+        context.putImageData(image, 0, 0);
+        particleCount.textContent = `${activeCells.toLocaleString()} active cells`;
+      }
+
+      function simulationLoop(timestamp) {
+        if (!lastTimestamp || timestamp - lastTimestamp >= 16) {
+          // Keep painting at the active cell even when the pointer is held perfectly still.
+          if (isPointerDown && isPointerInside && activePaintCell) paintAt(activePaintCell.x, activePaintCell.y);
+          if (!isPaused) updateSimulation();
+          render();
+          lastTimestamp = timestamp;
+        }
+        animationFrameId = window.requestAnimationFrame(simulationLoop);
+      }
+
+      function clearCanvas() {
+        grid.fill(EMPTY);
+        movedAt.fill(0);
+        render();
+      }
+
+      function resizeGrid(nextGridSize) {
+        if (nextGridSize === gridWidth && nextGridSize === gridHeight) return;
+
+        const previousGrid = grid;
+        const previousWidth = gridWidth;
+        const previousHeight = gridHeight;
+        const nextCellCount = nextGridSize * nextGridSize;
+        const nextGrid = new Uint8Array(nextCellCount);
+
+        // Resample the existing scene so changing window size does not erase the user's work.
+        for (let y = 0; y < nextGridSize; y += 1) {
+          const sourceY = Math.min(previousHeight - 1, Math.floor(y * previousHeight / nextGridSize));
+          for (let x = 0; x < nextGridSize; x += 1) {
+            const sourceX = Math.min(previousWidth - 1, Math.floor(x * previousWidth / nextGridSize));
+            nextGrid[y * nextGridSize + x] = previousGrid[sourceY * previousWidth + sourceX];
+          }
+        }
+
+        gridWidth = nextGridSize;
+        gridHeight = nextGridSize;
+        cellCount = nextCellCount;
+        grid = nextGrid;
+        movedAt = new Uint32Array(cellCount);
+        canvas.width = gridWidth;
+        canvas.height = gridHeight;
+        context.imageSmoothingEnabled = false;
+        image = context.createImageData(gridWidth, gridHeight);
+      }
+
+      function setMaterial(materialKey) {
+        selectedMaterial = MATERIALS[materialKey];
+        selectedMaterialLabel.textContent = MATERIAL_NAMES[selectedMaterial];
+        brushCursor.style.setProperty("--brush-color", COLOR_HEX[selectedMaterial]);
+        for (const button of materialButtons) {
+          const isActive = button.dataset.material === materialKey;
+          button.classList.toggle("active", isActive);
+          button.setAttribute("aria-pressed", String(isActive));
+        }
+      }
+
+      function setCanvasSize(nextSize) {
+        canvasSize = nextSize;
+        resizeGrid(WINDOW_PRESETS[canvasSize] || DEFAULT_GRID_SIZE);
+        canvas.style.width = `${canvasSize}px`;
+        canvas.style.height = `${canvasSize}px`;
+        canvasSizeValue.textContent = `${canvasSize}×${canvasSize}`;
+        const pixelSize = canvasSize / gridWidth;
+        resolutionNote.textContent = `${gridWidth}×${gridHeight} simulation cells · ${pixelSize.toFixed(2).replace(/\.00$/, "")}px pixels`;
+        for (const button of sizeButtons) {
+          const isActive = Number(button.dataset.size) === canvasSize;
+          button.classList.toggle("active", isActive);
+          button.setAttribute("aria-pressed", String(isActive));
+        }
+        if (lastPointerEvent) updateBrushCursor(lastPointerEvent);
+      }
+
+      function setPaused(nextPaused) {
+        isPaused = nextPaused;
+        statusText.textContent = isPaused ? "Simulation paused" : "Simulation running";
+        pauseButton.textContent = isPaused ? "Resume simulation" : "Pause simulation";
+        document.querySelector(".status-dot").style.background = isPaused ? "var(--accent)" : "var(--acid)";
+        document.querySelector(".status-dot").style.boxShadow = isPaused ? "0 0 12px rgba(233, 196, 106, 0.9)" : "0 0 12px rgba(85, 255, 51, 0.9)";
+      }
+
+      function pointerToCell(event) {
+        const bounds = canvas.getBoundingClientRect();
+        const normalizedX = (event.clientX - bounds.left) / bounds.width;
+        const normalizedY = (event.clientY - bounds.top) / bounds.height;
+        return {
+          x: Math.floor(normalizedX * gridWidth),
+          y: Math.floor(normalizedY * gridHeight)
+        };
+      }
+
+      function updateBrushCursor(event) {
+        const canvasBounds = canvas.getBoundingClientRect();
+        const wrapBounds = canvas.parentElement.getBoundingClientRect();
+        const isInside = event.clientX >= canvasBounds.left && event.clientX <= canvasBounds.right && event.clientY >= canvasBounds.top && event.clientY <= canvasBounds.bottom;
+        if (!isInside) {
+          brushCursor.style.display = "none";
+          return;
+        }
+
+        const cellSize = canvasBounds.width / gridWidth;
+        const diameter = Math.max(cellSize, (brushRadius * 2 - 1) * cellSize);
+        brushCursor.style.width = `${diameter}px`;
+        brushCursor.style.height = `${diameter}px`;
+        brushCursor.style.left = `${event.clientX - wrapBounds.left}px`;
+        brushCursor.style.top = `${event.clientY - wrapBounds.top}px`;
+        brushCursor.style.display = "block";
+      }
+
+      function paintAt(cellX, cellY) {
+        for (let offsetY = -brushRadius + 1; offsetY < brushRadius; offsetY += 1) {
+          for (let offsetX = -brushRadius + 1; offsetX < brushRadius; offsetX += 1) {
+            if (offsetX * offsetX + offsetY * offsetY > brushRadius * brushRadius) continue;
+            const x = cellX + offsetX;
+            const y = cellY + offsetY;
+            if (inBounds(x, y)) grid[indexOf(x, y)] = selectedMaterial;
+          }
+        }
+      }
+
+      function paintLine(fromCell, toCell) {
+        if (!fromCell) {
+          paintAt(toCell.x, toCell.y);
+          return;
+        }
+
+        const deltaX = toCell.x - fromCell.x;
+        const deltaY = toCell.y - fromCell.y;
+        const steps = Math.max(Math.abs(deltaX), Math.abs(deltaY), 1);
+        for (let step = 0; step <= steps; step += 1) {
+          const progress = step / steps;
+          paintAt(Math.round(fromCell.x + deltaX * progress), Math.round(fromCell.y + deltaY * progress));
+        }
+      }
+
+      function handlePointerDown(event) {
+        event.preventDefault();
+        isPointerDown = true;
+        canvas.setPointerCapture(event.pointerId);
+        const cell = pointerToCell(event);
+        if (inBounds(cell.x, cell.y)) {
+          isPointerInside = true;
+          activePaintCell = cell;
+          paintLine(null, cell);
+          lastPaintCell = cell;
+        } else {
+          isPointerInside = false;
+          activePaintCell = null;
+          lastPaintCell = null;
+        }
+      }
+
+      function handlePointerMove(event) {
+        if (!isPointerDown) return;
+        event.preventDefault();
+        const cell = pointerToCell(event);
+        if (!inBounds(cell.x, cell.y)) {
+          isPointerInside = false;
+          activePaintCell = null;
+          lastPaintCell = null;
+          return;
+        }
+        isPointerInside = true;
+        activePaintCell = cell;
+        paintLine(lastPaintCell, cell);
+        lastPaintCell = cell;
+      }
+
+      function handlePointerUp(event) {
+        isPointerDown = false;
+        isPointerInside = false;
+        activePaintCell = null;
+        lastPaintCell = null;
+        if (event && canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+      }
+
+      for (const button of materialButtons) {
+        button.addEventListener("click", () => setMaterial(button.dataset.material));
+      }
+
+      brushSize.addEventListener("input", () => {
+        brushRadius = Number(brushSize.value);
+        brushValue.textContent = `${brushRadius} cells`;
+        if (lastPointerEvent) updateBrushCursor(lastPointerEvent);
+      });
+
+      clearButton.addEventListener("click", clearCanvas);
+      pauseButton.addEventListener("click", () => setPaused(!isPaused));
+      for (const button of sizeButtons) {
+        button.addEventListener("click", () => setCanvasSize(Number(button.dataset.size)));
+      }
+      let lastPointerEvent = null;
+      canvas.addEventListener("pointerenter", (event) => {
+        lastPointerEvent = event;
+        updateBrushCursor(event);
+      });
+      canvas.addEventListener("pointerleave", () => {
+        if (!isPointerDown) brushCursor.style.display = "none";
+      });
+      canvas.addEventListener("pointerdown", (event) => {
+        lastPointerEvent = event;
+        updateBrushCursor(event);
+        handlePointerDown(event);
+      });
+      canvas.addEventListener("pointermove", (event) => {
+        lastPointerEvent = event;
+        updateBrushCursor(event);
+        handlePointerMove(event);
+      });
+      canvas.addEventListener("pointerup", (event) => {
+        handlePointerUp(event);
+        updateBrushCursor(event);
+      });
+      canvas.addEventListener("pointercancel", handlePointerUp);
+      canvas.addEventListener("pointerout", (event) => {
+        if (!event.relatedTarget) brushCursor.style.display = "none";
+      });
+      window.addEventListener("blur", () => {
+        handlePointerUp(null);
+        brushCursor.style.display = "none";
+      });
+      window.addEventListener("keydown", (event) => {
+        if (event.code === "Space" && event.target === document.body) {
+          event.preventDefault();
+          setPaused(!isPaused);
+        }
+      });
+
+      setMaterial("sand");
+      setCanvasSize(canvasSize);
+      render();
+      animationFrameId = window.requestAnimationFrame(simulationLoop);
+
+      // Keep the animation loop alive for the lifetime of this self-contained page.
+      void animationFrameId;
+    })();
+  </script>
+</body>
+</html>
