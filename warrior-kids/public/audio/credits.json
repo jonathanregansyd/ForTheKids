@@ -107,6 +107,24 @@
       "peak_ceiling_dbfs": -13,
       "provider": "ElevenLabs",
       "model": "eleven_text_to_sound_v2"
+    },
+    {
+      "file": "boost-ready.wav",
+      "duration_seconds": 1.2,
+      "sample_rate": 44100,
+      "channels": 1,
+      "peak_ceiling_dbfs": -13,
+      "provider": "ElevenLabs",
+      "model": "eleven_text_to_sound_v2"
+    },
+    {
+      "file": "warp.wav",
+      "duration_seconds": 1.6,
+      "sample_rate": 44100,
+      "channels": 1,
+      "peak_ceiling_dbfs": -13,
+      "provider": "ElevenLabs",
+      "model": "eleven_text_to_sound_v2"
     }
   ],
   "generation_date_utc": "2026-11-30T09:13:17.641033+00:00",
@@ -138,5 +156,5 @@
       "peak_dbfs": -9.5
     }
   ],
-  "soundtrack_generation_date_utc": "2026-11-30T10:53:20.093483+00:00"
+  "soundtrack_generation_date_utc": "2026-11-30T11:12:19.684120+00:00"
 }

@@ -8,7 +8,7 @@ export const POWERS={
  triple:{name:'Triple lasers',icon:'×3',color:0xff9f75,tip:'Three colourful lasers at once'},
  magnet:{name:'Star magnet',icon:'U',color:0xe591ff,tip:'Pull nearby stars and powers towards you'},
  nova:{name:'Supernova',icon:'✦',color:0xffe990,tip:'Clear nearby rocks and drones'},
- star:{name:'Star points',icon:'★',color:0xffd56d,tip:'+25 star points'}
+ star:{name:'Star points',icon:'★',color:0xffd56d,tip:'+25 star points and a full BOOST refill!'}
 };
 export const RACE_ITEMS=['rocket','shield','rainbow','pulse','jelly'];
 export const ADVENTURE_ITEMS=['shield','triple','magnet','nova','rocket','star'];

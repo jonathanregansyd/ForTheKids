@@ -1,4 +1,4 @@
-WARRIOR KIDS FROM OUTER SPACE — version 0.4 — space music and game sounds
+WARRIOR KIDS FROM OUTER SPACE — version 0.5 — one-tap warp boost
 
 PLAY ON THE HOME NETWORK
 Open http://192.168.0.27:8787 in Safari on each iPad.
@@ -10,12 +10,16 @@ The race leader presses Start Race when both players have joined.
 CONTROLS
 Left touch stick: turn, climb and dive. Races steer across a banked 3D track; the ship follows its hills and bends.
 Fire: hold to shoot. Aiming assistance helps with nearby targets.
-Boost: hold for a speed burst; release to refill the meter.
+Boost: tap once to spend a full charge on a 3.3-second race / 3.7-second adventure burst.
+It refills automatically after the burst (5 seconds in races, 5.6 in adventure).
+A special chime, READY banner and glowing button announce when you can tap again.
+Extra race pods while carrying an item refill boost; adventure stars refill it too.
+A refill collected during a burst is saved for the next tap once that burst ends.
 Brake: hold to slow to a stop.
 Drift: hold while turning, then release when charged for a turbo boost.
 Power: collect a glowing pod, then tap to use your race item or adventure supernova.
 Home: always available at the top right to leave the game.
-Keyboard: WASD/arrows steer; Space fires; Shift boosts; B brakes; Ctrl drifts; E uses a power; Escape pauses.
+Keyboard: WASD/arrows steer; Space fires; tap Shift boosts; B brakes; Ctrl drifts; E uses a power; Escape pauses.
 Settings: three ship colours, separate sound-effects and music toggles, music volume,
 automatic shooting and graphics quality. Music starts after your first tap.
 The adventure theme plays on the title screen and in free flight; the energetic
@@ -26,10 +30,10 @@ Full 3D chase-camera flight, Earth/Mars/Saturn maps, asteroids and enemy drones,
 animated glowing powers, pursuing and firing drones, shared mission progress, quick respawns,
 three-lap races with two computer opponents in solo mode, and two-player LAN play.
 Planet textures, ships and effects are generated locally; no external runtime CDN.
-Two instrumental music loops and twelve sound effects were generated with ElevenLabs.
+Two instrumental music loops and fourteen sound effects were generated with ElevenLabs.
 Music: Starlight Speedway (races) and Little Star Explorers (menu/adventure).
 New effects: boost, drift ready, power activation, shield, bump, lap, finish,
-countdown and launch. Existing laser, asteroid and pickup sounds remain.
+countdown, launch, warp entry and boost ready. Existing laser, asteroid and pickup sounds remain.
 Loops are compressed stereo MP3, normalized to -22 LUFS with softened loop joins;
 effects have a -13 dBFS peak ceiling. Music defaults to 35% volume.
 See public/audio/credits.json for generation and processing metadata.
@@ -51,7 +55,9 @@ Each course is 4.8 km with three laps: timed tests using occasional boosts avera
 Only two pickup rows and two turbo/jump pads appear per lap, down from twelve groups.
 Kids receive gradual catch-up assistance when a bot is ahead; it fades away once
 they lead the bots. No catch-up advantage is granted against another human.
-Race turning and camera targets are smoothed; empty boost stays off until released.
+Race turning and camera targets are smoothed. A boost tap runs to completion; holding
+or repeated network packets cannot restart it. Brake still overrides forward speed.
+Flowing cyan/violet wormhole rings, speed streaks and long engine trails mark a burst.
 Large effect labels explain drift charge/release, turbo, catch-up, shields and rockets.
 Adventure powers include shields, triple lasers, star magnets, rockets and supernovas.
 Leaving a session removes that player. Rejoin a waiting race or start a new race.
@@ -92,12 +98,14 @@ Docker stdout rotates at 5 MB with three files. No control is claimed over unrel
 scripts run internally by applications or the operating system.
 
 VALIDATION
-36 automated checks cover 3D flight, elevated track geometry, guardrails, continuous track directions, stable boost depletion, drift boosts,
+41 automated checks cover 3D flight, elevated track geometry, guardrails, continuous track directions, tap bursts, automatic and pickup refills, drift boosts,
 countdowns/laps, catch-up assist against bots, two-minute pacing, sparse strips, race items and shields, jump pads, aiming, pursuing/firing drones,
 friendly fire, adventure powers, input bounds, AI completion on every course,
 production serving, multiplayer synchronization, visible viewport calculations,
 independent music/effects controls, loading races, loop switching, visibility,
 cue transitions, real-browser fetch binding and audio asset packaging.
+Boost-specific browser QA: one tap, automatic recharge and READY banner in both
+modes, pickup refill in races, wormhole effect and phone/tablet control bounds.
 Browser QA verified tracks, drift boost activation, item collection/use, adventure fire,
 visible shields and enemy projectiles, and Home exit. Controls fit without overlapping
 at 320x568, 768x1024 and 1024x640; also checked 390x844 and 844x390.
