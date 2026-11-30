@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {visibleFrame} from '../src/viewport.js';
+test('visible viewport follows Safari zoom and pan rather than the layout viewport',()=>{assert.deepEqual(visibleFrame(1024,768,{width:512,height:360,offsetLeft:120,offsetTop:80}),{width:512,height:360,left:120,top:80});});
+test('orientation and browser-bar changes replace both viewport dimensions',()=>{assert.deepEqual(visibleFrame(1024,768,{width:768,height:940,offsetLeft:0,offsetTop:0}),{width:768,height:940,left:0,top:0});assert.equal(visibleFrame(1024,768,{width:1024,height:640}).height,640);});
+test('missing or transient invalid visual viewport dimensions fall back safely',()=>{assert.deepEqual(visibleFrame(390,844,null),{width:390,height:844,left:0,top:0});assert.equal(visibleFrame(390,844,{width:0,height:NaN}).height,844);});

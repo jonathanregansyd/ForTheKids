@@ -1,0 +1,95 @@
+WARRIOR KIDS FROM OUTER SPACE — version 0.3 — smoother, longer races
+
+PLAY ON THE HOME NETWORK
+Open http://192.168.0.27:8787 in Safari on each iPad.
+Landscape is recommended. Safari > Share > Add to Home Screen gives it an icon.
+Choose a planet, then Space adventure or Star races.
+For two players, use Play Together on both devices: Start on one, Join on the other.
+The race leader presses Start Race when both players have joined.
+
+CONTROLS
+Left touch stick: turn, climb and dive. Races steer across a banked 3D track; the ship follows its hills and bends.
+Fire: hold to shoot. Aiming assistance helps with nearby targets.
+Boost: hold for a speed burst; release to refill the meter.
+Brake: hold to slow to a stop.
+Drift: hold while turning, then release when charged for a turbo boost.
+Power: collect a glowing pod, then tap to use your race item or adventure supernova.
+Home: always available at the top right to leave the game.
+Keyboard: WASD/arrows steer; Space fires; Shift boosts; B brakes; Ctrl drifts; E uses a power; Escape pauses.
+Settings: three ship colours, sound, automatic shooting and graphics quality.
+
+INCLUDED
+Full 3D chase-camera flight, Earth/Mars/Saturn maps, asteroids and enemy drones,
+animated glowing powers, pursuing and firing drones, shared mission progress, quick respawns,
+three-lap races with two computer opponents in solo mode, and two-player LAN play.
+Planet textures, ships and effects are generated locally; no external runtime CDN.
+Three short sound effects were generated with ElevenLabs. See public/audio/credits.json.
+
+CURRENT LIMITS
+Actual iPad hardware and Safari have not yet been tested; browser checks used tablet
+and phone viewport sizes. Device model numbers are still unknown.
+The LAN address uses HTTP. A trusted HTTPS address is required to install the
+service worker for offline solo play on iPad. No certificate profile, public tunnel,
+router forwarding or public hosting was configured.
+Offline caching code precaches all built assets when served over trusted HTTPS.
+A Home Screen icon alone does not make the HTTP version available offline.
+Solo runs entirely on the device after loading; multiplayer needs the server.
+Three distinct race tracks: Earth Cloudline Circuit, Mars Canyon Comet, Saturn Ring Rapids.
+Races include hills, banked corners, drift boosts, guardrails, turbo/jump pads,
+rocket rush, bubble shields, rainbow stars, bubble waves and space jelly.
+Each course is 4.8 km with three laps: timed tests using occasional boosts average
+42 seconds per lap and 2 minutes 6 seconds per race (driving and powers vary this).
+Only two pickup rows and two turbo/jump pads appear per lap, down from twelve groups.
+Kids receive gradual catch-up assistance when a bot is ahead; it fades away once
+they lead the bots. No catch-up advantage is granted against another human.
+Race turning and camera targets are smoothed; empty boost stays off until released.
+Large effect labels explain drift charge/release, turbo, catch-up, shields and rockets.
+Adventure powers include shields, triple lasers, star magnets, rockets and supernovas.
+Leaving a session removes that player. Rejoin a waiting race or start a new race.
+Multiplayer pause parks your ship while the other player continues.
+
+DEVELOPMENT (Node 22 or newer)
+node scripts/run.mjs install
+node scripts/run.mjs build
+node scripts/run.mjs test
+node server.mjs
+Then open http://127.0.0.1:8787.
+For source changes with live reload: run server.mjs for multiplayer and
+node scripts/run.mjs dev in a second terminal; open http://127.0.0.1:5173.
+
+DEPLOYMENT
+python scripts/deploy-homelab.py --check
+python scripts/deploy-homelab.py
+The deploy helper uses HomeLab's existing strict SSH configuration and HLLogon
+credential lookup in process/User/Machine order. No secret is saved in this project.
+It builds a separate Docker container with limited CPU/memory and checks the game
+and Home Assistant before considering deployment successful.
+Remote base: /home/jho/games/warrior-kids
+Current release symlink: /home/jho/games/warrior-kids/current
+Container: warrior-kids; port: 192.168.0.27:8787; restart: unless-stopped.
+A previous release and image are kept for rollback. The deploy script automatically
+restores the previous container if the new release fails its health checks.
+No Home Assistant configuration is edited by deployment.
+
+LOGS
+Build, test, audio and deployment histories: work/logs (90-day retention).
+Server histories: work/logs locally; /home/jho/games/warrior-kids/logs remotely.
+Remote deployment histories: /home/jho/games/warrior-kids/deployment-logs.
+Each runner logs START before work, END with timestamps, status, duration and exit code.
+A START without END indicates interruption, not successful completion.
+Browser game sessions retain the most recent 30 lifecycle records in localStorage
+under wk-run-history. No credentials or player payloads are recorded.
+Docker stdout rotates at 5 MB with three files. No control is claimed over unrelated
+scripts run internally by applications or the operating system.
+
+VALIDATION
+28 automated checks cover 3D flight, elevated track geometry, guardrails, continuous track directions, stable boost depletion, drift boosts,
+countdowns/laps, catch-up assist against bots, two-minute pacing, sparse strips, race items and shields, jump pads, aiming, pursuing/firing drones,
+friendly fire, adventure powers, input bounds, AI completion on every course,
+production serving, multiplayer synchronization and visible viewport calculations.
+Browser QA verified tracks, drift boost activation, item collection/use, adventure fire,
+visible shields and enemy projectiles, and Home exit. Controls fit without overlapping
+at 320x568, 768x1024 and 1024x640; also checked 390x844 and 844x390.
+No browser console errors observed. The reported physical iPad failure was not
+reproduced exactly: viewport anchoring, gesture suppression and an independent Home
+button protect against controls moving outside the visible area. Recheck on the iPad.

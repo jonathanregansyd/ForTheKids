@@ -1,0 +1,29 @@
+services:
+  game:
+    build: .
+    image: warrior-kids:local
+    container_name: warrior-kids
+    restart: unless-stopped
+    ports:
+      - "192.168.0.27:8787:8787"
+    volumes:
+      - ../../logs:/app/work/logs
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.75
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"

@@ -1,0 +1,19 @@
+{
+  "name": "warrior-kids-from-outer-space",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/run.mjs dev",
+    "build": "node scripts/run.mjs build",
+    "test": "node scripts/run.mjs test",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "three": "^0.183.0",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "vite": "^7.3.0"
+  }
+}

@@ -10,3 +10,5 @@ ForTheKids uses a static-web-first architecture:
 
 The first game intentionally remains a single self-contained HTML file so it can be shared with children and tested without an install step.
 
+
+Warrior Kids is an existing built-game exception to the direct-file convention: it lives in warrior-kids/, uses Three.js bundled by Vite, and has an optional Node/WebSocket server for two-player LAN play. Preserve its established paths; see warrior-kids/README.txt.

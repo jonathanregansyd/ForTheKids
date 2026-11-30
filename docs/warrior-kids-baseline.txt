@@ -1,0 +1,23 @@
+WARRIOR KIDS — APPROVED BASELINE v0.3.0
+Approved by the user on 30 November 2026 after physical iPad play:
+"much better and much smoother very nice. ... important to keep this as a good base line."
+
+Source: warrior-kids/
+HomeLab deployment: /home/jho/games/warrior-kids/releases/20261130T103454Z
+Game URL on home Wi-Fi: http://192.168.0.27:8787/
+
+Baseline features:
+- Continuous track direction, smooth ship/camera movement and stable boost depletion.
+- Catch-up assistance against bots, fading once the child leads.
+- Three 4.8 km laps; occasional-boost tests measured 42-second laps / 126-second races.
+- Two pickup rows and two turbo/jump pads per lap.
+- Clear effect labels, coloured exhaust and drift-ready sparks.
+- Free-flight adventures, three planets, aggressive drones and local multiplayer.
+
+Validation: 28 automated tests passed, production build passed, browser solo and
+networked race checks passed, and deployed assets matched the tested build.
+The user confirmed improved smoothness on their iPad.
+
+The annotated v0.3.0 tag identifies this exact source baseline. Preserve it;
+record future development in new commits. Local logs remain in work/logs and
+warrior-kids/work/logs, excluded from Git.

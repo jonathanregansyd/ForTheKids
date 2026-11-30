@@ -14,9 +14,17 @@ ForTheKids/
 └── README.md
 ```
 
-## Current game
+## Games
 
 Open [`games/falling-sand-physics/index.html`](games/falling-sand-physics/index.html) directly in a modern browser. It is dependency-free and includes touch-friendly pointer input, responsive controls, pause support, scalable play areas, and several interactive materials.
+
+### Warrior Kids from Outer Space
+
+The 3D spaceship game lives in [warrior-kids/](warrior-kids/README.txt). It includes free-flight adventures, three elevated race tracks, two-player LAN sessions and touch controls. Build with Node 22 or newer before serving; it does not run by opening its source HTML directly.
+
+From warrior-kids/: run node scripts/run.mjs install, node scripts/run.mjs build, node scripts/run.mjs test, then node server.mjs. Open http://localhost:8787.
+
+**Approved baseline: v0.3.0.** The user confirmed smooth racing on iPad. Three laps take about two minutes, with bot catch-up assistance, clearer effects and fewer pickup strips. See [baseline notes](docs/warrior-kids-baseline.txt).
 
 ## Cross-device conventions
 

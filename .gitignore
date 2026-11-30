@@ -9,3 +9,12 @@ node_modules/
 dist/
 coverage/
 
+
+# Local run histories, backups, generated packages and credentials
+work/
+__pycache__/
+*.py[cod]
+*.tar.gz
+.env
+.env.*
+!.env.example
