@@ -1,4 +1,4 @@
-WARRIOR KIDS FROM OUTER SPACE — version 0.3 — smoother, longer races
+WARRIOR KIDS FROM OUTER SPACE — version 0.4 — space music and game sounds
 
 PLAY ON THE HOME NETWORK
 Open http://192.168.0.27:8787 in Safari on each iPad.
@@ -16,14 +16,23 @@ Drift: hold while turning, then release when charged for a turbo boost.
 Power: collect a glowing pod, then tap to use your race item or adventure supernova.
 Home: always available at the top right to leave the game.
 Keyboard: WASD/arrows steer; Space fires; Shift boosts; B brakes; Ctrl drifts; E uses a power; Escape pauses.
-Settings: three ship colours, sound, automatic shooting and graphics quality.
+Settings: three ship colours, separate sound-effects and music toggles, music volume,
+automatic shooting and graphics quality. Music starts after your first tap.
+The adventure theme plays on the title screen and in free flight; the energetic
+race theme takes over during races. Pausing lowers music; hiding the game stops audio.
 
 INCLUDED
 Full 3D chase-camera flight, Earth/Mars/Saturn maps, asteroids and enemy drones,
 animated glowing powers, pursuing and firing drones, shared mission progress, quick respawns,
 three-lap races with two computer opponents in solo mode, and two-player LAN play.
 Planet textures, ships and effects are generated locally; no external runtime CDN.
-Three short sound effects were generated with ElevenLabs. See public/audio/credits.json.
+Two instrumental music loops and twelve sound effects were generated with ElevenLabs.
+Music: Starlight Speedway (races) and Little Star Explorers (menu/adventure).
+New effects: boost, drift ready, power activation, shield, bump, lap, finish,
+countdown and launch. Existing laser, asteroid and pickup sounds remain.
+Loops are compressed stereo MP3, normalized to -22 LUFS with softened loop joins;
+effects have a -13 dBFS peak ceiling. Music defaults to 35% volume.
+See public/audio/credits.json for generation and processing metadata.
 
 CURRENT LIMITS
 Actual iPad hardware and Safari have not yet been tested; browser checks used tablet
@@ -83,13 +92,24 @@ Docker stdout rotates at 5 MB with three files. No control is claimed over unrel
 scripts run internally by applications or the operating system.
 
 VALIDATION
-28 automated checks cover 3D flight, elevated track geometry, guardrails, continuous track directions, stable boost depletion, drift boosts,
+36 automated checks cover 3D flight, elevated track geometry, guardrails, continuous track directions, stable boost depletion, drift boosts,
 countdowns/laps, catch-up assist against bots, two-minute pacing, sparse strips, race items and shields, jump pads, aiming, pursuing/firing drones,
 friendly fire, adventure powers, input bounds, AI completion on every course,
-production serving, multiplayer synchronization and visible viewport calculations.
+production serving, multiplayer synchronization, visible viewport calculations,
+independent music/effects controls, loading races, loop switching, visibility,
+cue transitions, real-browser fetch binding and audio asset packaging.
 Browser QA verified tracks, drift boost activation, item collection/use, adventure fire,
 visible shields and enemy projectiles, and Home exit. Controls fit without overlapping
 at 320x568, 768x1024 and 1024x640; also checked 390x844 and 844x390.
 No browser console errors observed. The reported physical iPad failure was not
 reproduced exactly: viewport anchoring, gesture suppression and an independent Home
 button protect against controls moving outside the visible area. Recheck on the iPad.
+
+AUDIO MAINTENANCE
+Existing assets are bundled; no audio API calls are made by the game or server.
+Only regenerate audio when requested: scripts/audio/generate-soundtrack.py uses
+the existing ElevanLabs credential and preserves validated outputs on rerun.
+For local conversion: python -m pip install --target work/tools imageio-ffmpeg==0.8.2
+Run generation from warrior-kids/: python scripts/audio/generate-soundtrack.py
+Generation sources and converter stay in ignored work/; logs in work/logs.
+Approved gameplay baseline remains tagged v0.3.0 in GitHub.

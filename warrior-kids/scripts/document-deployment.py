@@ -13,7 +13,7 @@ try:
     for name in files:
         p=home/name
         if p.exists():shutil.copy2(p,backup/name.replace('/','_'))
-    detail='''WARRIOR KIDS FROM OUTER SPACE — version 0.3 updated 30 November 2026
+    detail='''WARRIOR KIDS FROM OUTER SPACE — version 0.4 updated 30 November 2026
 
 Play on home Wi-Fi: http://192.168.0.27:8787
 Source project: C:/Users/User/OneDrive/Documents/ChatGPT/ForTheKids/warrior-kids
@@ -33,6 +33,10 @@ occasional boosts take about 42 seconds per lap / 126 seconds per race.
 Gradual catch-up assist helps kids overtake bots and fades away once ahead.
 Continuous curve directions and rendered ship/camera smoothing reduce turning jitter.
 Large labels and stronger exhaust/sparks explain active race effects.
+Two original ElevenLabs instrumental themes and twelve game effects are bundled.
+Music/effects have independent toggles; music has a 35% default volume slider.
+Audio unlocks on first tap, ducks during pause and stops when the game is hidden.
+Approved smooth racing baseline is preserved as GitHub tag v0.3.0.
 Adventure has animated glowing powers and pursuing, circling, firing enemy drones.
 Visible-viewport control positioning and an independent Home button aid iPad recovery.
 Actual iPad Safari performance remains to be checked on the physical devices.
@@ -40,7 +44,7 @@ Offline solo installation needs trusted HTTPS; current HTTP URL needs home Wi-Fi
 and the server to load. No certificate/trust profile was installed on any device.
 
 VALIDATION
-28 automated simulation/server/viewport checks passed in the game project.
+36 automated simulation/server/viewport checks passed in the game project.
 Browser verified track rendering, drift boosts, item collection/use, adventure
 shooting, shields and enemy projectiles. Gameplay controls fit without overlap
 at phone/tablet portrait and landscape sizes; Home exits after resizing.
